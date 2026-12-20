@@ -28,7 +28,9 @@ import android.graphics.ColorFilter;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.drawable.Drawable;
 import android.graphics.Paint;
+import android.media.MediaPlayer;
 import android.os.Bundle;
+import java.util.Random;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.MotionEvent.PointerCoords;
@@ -42,6 +44,11 @@ public class PlatLogoActivity extends Activity {
     private FrameLayout mLayout;
     private TimeAnimator mAnim;
     private PBackground mBG;
+    private MediaPlayer mEggPlayer;
+    private static final int[] AIOS_EGG_SOUNDS = {
+        R.raw.aios_egg_1, R.raw.aios_egg_2, R.raw.aios_egg_3,
+        R.raw.aios_egg_4, R.raw.aios_egg_5, R.raw.aios_egg_6, R.raw.aios_egg_7,
+    };
 
     private long mTouchHeld = 0;
     private int mTapCount;
@@ -314,6 +321,31 @@ public class PlatLogoActivity extends Activity {
         });
 
         mAnim.start();
+        playRandomAiosSound();
+    }
+
+    private void playRandomAiosSound() {
+        releaseAiosSound();
+        try {
+            int resId = AIOS_EGG_SOUNDS[new Random().nextInt(AIOS_EGG_SOUNDS.length)];
+            mEggPlayer = MediaPlayer.create(this, resId);
+            if (mEggPlayer != null) {
+                mEggPlayer.setOnCompletionListener(mp -> releaseAiosSound());
+                mEggPlayer.start();
+            }
+        } catch (Exception e) {
+            Log.e("PlatLogoActivity", "Failed to play AiOS easter egg sound", e);
+        }
+    }
+
+    private void releaseAiosSound() {
+        if (mEggPlayer != null) {
+            try {
+                if (mEggPlayer.isPlaying()) mEggPlayer.stop();
+            } catch (Exception ignored) {}
+            mEggPlayer.release();
+            mEggPlayer = null;
+        }
     }
 
     @Override
@@ -322,6 +354,7 @@ public class PlatLogoActivity extends Activity {
             mAnim.cancel();
             mAnim = null;
         }
+        releaseAiosSound();
         super.onStop();
     }
 }
